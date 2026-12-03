@@ -112,14 +112,15 @@ platform :ios do
       app_identifier: bundleIdentifier
     )
     unlock_keychain(path: keychain_path, password: keychain_password)
-    import_certificate(
+    import_certificate_options = {
       certificate_path: configuration.certificate.path,
       certificate_password: configuration.certificate.password,
-      keychain_name: keychain_name,
       keychain_path: keychain_path,
       keychain_password: keychain_password,
       log_output: true
-    )
+    }
+    import_certificate_options[:keychain_name] = keychain_name if Gem::Version.new(Fastlane::VERSION) < Gem::Version.new("2.242.0")
+    import_certificate(import_certificate_options)
     update_project_provisioning(
       xcodeproj: project.projectPath,
       target_filter: "^#{project.target}$",
